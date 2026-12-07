@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDA Simulator</title>
+  <link rel="stylesheet" href="vendor/fonts/space-grotesk.css">
+  <link rel="stylesheet" href="vendor/fonts/jetbrains-mono.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Font + viz.js để sẵn trong vendor/ → chạy không cần mạng -->
+  <script src="vendor/viz-standalone.js"></script>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 32 32" width="22" height="22"><rect x="9" y="4" width="14" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="18" width="8" height="3" rx="1" fill="currentColor"/><rect x="12" y="23" width="8" height="3" rx="1" fill="currentColor" opacity=".55"/><path d="M16 7v7m-3-3 3 3 3-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="title">
+      <h1>PDA Simulator</h1>
+      <p>Mô phỏng Otomat đẩy xuống · Đề T4</p>
+    </div>
+    <div class="sticker" aria-hidden="true">NHÓM 5 ✦ NNHT</div>
+    <span id="engineBadge" class="badge">…</span>
+  </header>
+
+  <section class="controls glass">
+    <label>Ngôn ngữ
+      <select id="exampleSelect"></select>
+    </label>
+    <button id="toggleJson" class="ghost">{ } Dán PDA JSON</button>
+    <label>Chuỗi vào
+      <input id="inputStr" value="aabb" spellcheck="false" autocomplete="off">
+    </label>
+    <label>Chấp nhận theo
+      <select id="modeSelect">
+        <option value="final_state">Trạng thái kết thúc</option>
+        <option value="empty_stack">Stack rỗng</option>
+      </select>
+    </label>
+    <div class="btns">
+      <button id="btnBack">Back <kbd>←</kbd></button>
+      <button id="btnStep">Step <kbd>→</kbd></button>
+      <button id="btnRun" class="primary">Run</button>
+      <button id="btnReset" class="ghost">Reset</button>
+    </div>
+  </section>
+
+  <section id="jsonPanel" class="glass hidden">
+    <textarea id="jsonInput" spellcheck="false" placeholder='{"states": [...], "transitions": [...]}'></textarea>
+    <button id="btnLoadJson" class="primary">Nạp PDA</button>
+  </section>
+
+  <div class="status-wrap">
+    <div id="status" class="status idle">Nhập chuỗi rồi bấm Step hoặc Run</div>
+    <div class="progress"><div id="progressBar"></div></div>
+  </div>
+
+  <main class="bento">
+    <div class="card tile"><span class="k">Trạng thái</span><span id="statState" class="v">–</span></div>
+    <div class="card tile"><span class="k">Bước</span><span id="statStep" class="v">–</span></div>
+    <div class="card tile"><span class="k">Độ cao stack</span><span id="statStack" class="v">–</span></div>
+    <div class="card tile"><span class="k">Cấu hình đã duyệt</span><span id="statNodes" class="v">–</span></div>
+
+    <div class="card diagram-card">
+      <h2>Sơ đồ trạng thái <small id="curTrans"></small></h2>
+      <div id="diagram" class="svgbox"></div>
+    </div>
+
+    <div class="card stack-card">
+      <h2>Stack</h2>
+      <div id="stack" class="stack"></div>
+    </div>
+
+    <div class="card tape-card">
+      <h2>Băng Input</h2>
+      <div id="tape" class="tape"></div>
+      <div class="legend"><span class="c read"></span>đã đọc <span class="c cur"></span>đang đọc <span class="c rest"></span>còn lại</div>
+    </div>
+
+    <div class="card tree-card">
+      <h2>Cây cấu hình <span class="hint">nhánh không tất định</span></h2>
+      <div id="tree" class="svgbox"></div>
+    </div>
+
+    <div class="card trace-card">
+      <h2>Bảng trace</h2>
+      <div class="table-wrap">
+        <table id="trace">
+          <thead><tr><th>#</th><th>Trạng thái</th><th>Input còn</th><th>Stack</th><th>Transition</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>Nhóm 5 · Ngôn ngữ hình thức · <kbd>←</kbd> <kbd>→</kbd> để đi từng bước</footer>
+  <!-- mock.js: dữ liệu giả khi mở file trực tiếp + PDA mẫu dự phòng -->
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

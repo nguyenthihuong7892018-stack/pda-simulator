@@ -1,0 +1,234 @@
+/* Giao diện PDA Simulator – Neo-brutalism (TV5).
+   Màu/viền/bóng đặt ở :root; sửa giao diện thì ưu tiên sửa biến ở đây. */
+
+:root {
+  --bg: #fff6dc;
+  --card: #fff;
+  --ink: #111;              /* viền, chữ, bóng */
+  --muted: #3d3d3d;
+  --faint: #9a9a9a;
+  --pink: #ff5c8a;          /* nút chính, cạnh đang đi */
+  --yellow: #ffd23f;        /* vị trí hiện tại (ô input, node, dòng trace) */
+  --blue: #2ec4ff;          /* đỉnh stack */
+  --ok: #0a7d3b;   --ok-bg: #7cf2a6;
+  --bad: #c4001d;  --bad-bg: #ff9aa8;
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --radius: 8px;
+  --font: "Space Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased;
+  background: var(--bg) radial-gradient(rgba(0, 0, 0, .13) 1.2px, transparent 1.2px) 0 0 / 22px 22px;
+}
+.hidden { display: none !important; }
+
+/* ---------- Header ---------- */
+header { display: flex; align-items: center; gap: 14px; padding: 18px 32px 6px; }
+.logo { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius);
+  border: 3px solid var(--ink); background: var(--yellow); box-shadow: var(--shadow-sm); }
+.logo:hover { animation: wiggle .4s; }
+.title h1 { margin: 0; font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: -.03em; }
+.title p { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); }
+.sticker { margin-left: 10px; padding: 6px 12px; transform: rotate(-4deg); transition: transform .2s;
+  background: var(--blue); border: 2.5px solid var(--ink); border-radius: 6px; box-shadow: var(--shadow-sm);
+  font-weight: 700; font-size: 13px; letter-spacing: .06em; }
+.sticker:hover { transform: rotate(3deg) scale(1.05); }
+.badge { margin-left: auto; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted);
+  background: var(--card); border: 3px solid var(--ink); box-shadow: var(--shadow); }
+.badge::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 1px;
+  border-radius: 50%; background: var(--faint); }
+.badge.api::before { background: var(--ok); }
+.badge.mock::before { background: #f59f00; animation: blink 2s infinite; }
+
+/* ---------- Khối chung ---------- */
+.glass, .card { background: var(--card); border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { position: relative; min-width: 0; padding: 18px 20px; transition: transform .2s, box-shadow .2s; }
+.card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+
+/* tiêu đề thẻ: nhãn nền đen */
+.card > h2 { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 5px 10px;
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  background: var(--ink); color: #fff; border-radius: 6px; }
+.card > h2::before { content: ""; width: 12px; height: 12px; background: var(--yellow); border: 2px solid #fff; }
+.diagram-card > h2, .tree-card > h2 { display: flex; }
+.card h2 .hint { font-size: 12px; font-weight: 500; color: #bbb; }
+/* nhãn transition hiện tại; không viết hoa vì ε → E sai nghĩa */
+.card h2 small { margin-left: auto; padding: 4px 10px; font-family: var(--mono); font-size: 12px; text-transform: none; letter-spacing: 0;
+  background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; }
+.card h2 small:empty { display: none; }
+
+/* ---------- Điều khiển ---------- */
+.controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 14px 32px 0; padding: 14px 16px; }
+.controls label { display: flex; flex-direction: column; gap: 6px;
+  font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+input, select, textarea, button {
+  font: inherit; font-size: 14px; color: var(--ink); text-transform: none; letter-spacing: 0;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+input, select, textarea { padding: 9px 12px; }
+input:focus, select:focus, textarea:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
+#inputStr { width: 190px; font-family: var(--mono); font-size: 15px; letter-spacing: .12em; }
+.btns { display: flex; gap: 8px; margin-left: auto; }
+button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; font-weight: 600; cursor: pointer; transition: all .15s; }
+button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+button:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+button:disabled { opacity: .35; cursor: not-allowed; }
+button.primary { padding: 9px 20px; background: var(--pink); }
+button.primary::before { content: "▶"; font-size: 11px; }
+button.primary.playing::before { content: "❚❚"; }
+button.ghost { background: transparent; }
+kbd { padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  border: 1px solid var(--ink); border-bottom-width: 2px; border-radius: 6px; }
+
+#jsonPanel { display: flex; gap: 12px; align-items: start; margin: 12px 32px 0; padding: 14px; }
+#jsonPanel textarea { flex: 1; height: 180px; font-family: var(--mono); font-size: 12.5px; }
+
+/* ---------- Thanh trạng thái + tiến độ ---------- */
+.status-wrap { margin: 14px 32px 0; }
+.status { display: flex; align-items: center; gap: 12px; padding: 14px 18px; font-size: 16px; font-weight: 600;
+  background: var(--card); border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow); }
+.status .ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px;
+  color: #fff; background: var(--faint); border: 2px solid var(--ink); border-radius: 6px; }
+.status.running { background: var(--yellow); }
+.status.running .ico { background: var(--ink); }
+.status.accept { background: var(--ok-bg); animation: pop-in .5s; }
+.status.accept .ico { background: var(--ok); }
+.status.reject, .status.error { background: var(--bad-bg); animation: shake .4s; }
+.status.reject .ico, .status.error .ico { background: var(--bad); }
+.progress { height: 10px; margin-top: 10px; overflow: hidden; background: #fff; border: 2.5px solid var(--ink); border-radius: 6px; }
+.progress div { width: 0; height: 100%; transition: width .35s ease;
+  background: repeating-linear-gradient(-45deg, var(--pink) 0 10px, #ff8fb0 10px 20px); }
+.progress div.accept { background: var(--ok); }
+.progress div.reject { background: var(--bad); }
+
+/* ---------- Bố cục bento ---------- */
+.bento { display: grid; gap: 14px; padding: 14px 32px 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 220px;
+  grid-template-areas:
+    "t1      t2      t3      t4      stack"
+    "diagram diagram diagram diagram stack"
+    "tape    tape    tape    tape    stack"
+    "tree    tree    trace   trace   trace"; }
+.tile:nth-child(1) { grid-area: t1; } .tile:nth-child(2) { grid-area: t2; }
+.tile:nth-child(3) { grid-area: t3; } .tile:nth-child(4) { grid-area: t4; }
+.diagram-card { grid-area: diagram; } .stack-card { grid-area: stack; display: flex; flex-direction: column; }
+.tape-card { grid-area: tape; } .tree-card { grid-area: tree; } .trace-card { grid-area: trace; }
+
+/* ---------- Ô thống kê ---------- */
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; }
+.tile:nth-child(1) { background: var(--yellow); }
+.tile:nth-child(2) { background: #a0e7ff; }
+.tile:nth-child(3) { background: #ffb3c7; }
+.tile:nth-child(4) { background: #b9f6ca; }
+.tile .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.tile .v { font-family: var(--mono); font-size: 36px; font-weight: 700; letter-spacing: -.02em; }
+.tile .v.bump { animation: bump .35s; }
+
+/* ---------- Băng input ---------- */
+.tape { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 2px 2px; font-family: var(--mono); }
+.cell { position: relative; width: 54px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 6px; transition: all .25s ease; }
+.cell b { font-size: 26px; font-weight: 600; }
+.cell i { font-size: 9.5px; font-style: normal; color: var(--faint); }
+.cell.read { background: #e8e2cf; color: #8a8470; border-style: dashed; }
+.cell.cur { background: var(--yellow); box-shadow: 4px 4px 0 var(--ink); transform: translateY(-6px) rotate(-3deg); }
+.cell.cur::before { content: "▼"; position: absolute; top: -18px; font-size: 11px; animation: bob 1s ease-in-out infinite; }
+.cell.eps { width: auto; padding: 0 16px; font-size: 14px; color: var(--muted); }
+.legend { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.legend .c { display: inline-block; width: 11px; height: 11px; margin-left: 12px; border: 1px solid var(--ink); border-radius: 4px; }
+.legend .c:first-child { margin-left: 0; }
+.c.read { background: #e8e2cf; } .c.cur { background: var(--yellow); } .c.rest { background: #fff; }
+
+/* ---------- Stack (đỉnh ở trên) ---------- */
+.stack { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 280px; padding: 10px;
+  font-family: var(--mono); border: 3px solid var(--ink); border-top: none; border-radius: 0 0 18px 18px;
+  background: repeating-linear-gradient(45deg, #fff, #fff 8px, #fff1c2 8px, #fff1c2 16px); }
+.item { padding: 10px 0; text-align: center; font-size: 20px; font-weight: 600;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 6px; box-shadow: var(--shadow-sm); }
+.item.top { position: relative; background: var(--blue); }
+.item.top::after { content: "TOP"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  padding: 2px 6px; font: 700 9px var(--font); letter-spacing: .1em; color: #fff; background: var(--ink); border-radius: 4px; }
+.item.pushed { animation: push .45s cubic-bezier(.2, .9, .3, 1.35); }
+.item.popped { animation: pop .5s ease-in forwards; background: var(--bad-bg); }
+
+/* ---------- Sơ đồ trạng thái & cây (SVG do viz.js sinh, tô màu bằng CSS) ---------- */
+.svgbox { overflow: auto; padding: 14px; text-align: center; border: 2px dashed var(--ink); border-radius: 6px;
+  background: #fff radial-gradient(rgba(0, 0, 0, .14) 1.2px, transparent 1.2px) 0 0 / 20px 20px; }
+.svgbox svg { max-width: 100%; height: auto; }
+#diagram { display: grid; place-items: center; min-height: 240px; }
+#tree { max-height: 440px; }
+
+/* Graphviz canh chữ theo Helvetica → dùng phông có độ rộng gần tương đương để chữ không tràn */
+.svgbox text { fill: var(--ink); font-family: var(--font); font-weight: 500; }
+.svgbox g.node ellipse { fill: #fff; stroke: var(--ink); stroke-width: 2.5; transition: all .25s; }
+.svgbox g.node ellipse + ellipse { fill: none !important; }     /* vòng trong của trạng thái kết thúc */
+.svgbox g.edge path { stroke: var(--ink); stroke-width: 2; transition: all .25s; }
+.svgbox g.edge polygon { fill: var(--ink); stroke: var(--ink); }
+.svgbox g.edge text { font-size: 11px;
+  paint-order: stroke fill; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }  /* viền trắng che đường nối */
+#diagram g#start ellipse { fill: var(--ink); }
+
+/* trạng thái hiện tại + cạnh vừa đi (class .active do app.js gắn) */
+#diagram g.node.active ellipse { fill: var(--yellow); stroke-width: 4; }
+#diagram g.node.active text { font-weight: 700; }
+#diagram g.edge.active path { stroke: var(--pink); stroke-width: 4; stroke-dasharray: 8 4; animation: flow .6s linear infinite; }
+#diagram g.edge.active polygon { fill: var(--pink); }
+#diagram g.edge.active text { fill: #d6336c; font-weight: 700; }
+
+/* cây cấu hình: .accept / .dead / .win / .active do app.js gắn */
+#tree g.node path, #tree g.node polygon { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+#tree g.node text { font-family: var(--mono); font-size: 10px; }   /* Graphviz đo theo Courier (app.js) */
+#tree g.node.accept path, #tree g.node.accept polygon { fill: var(--ok-bg); }
+#tree g.node.dead path, #tree g.node.dead polygon { fill: var(--bad-bg); stroke-dasharray: 3 3; }
+#tree g.node.win path, #tree g.node.win polygon { stroke: var(--ok); stroke-width: 3.5; }
+#tree g.edge.win path { stroke: var(--ok); stroke-width: 3; }
+#tree g.edge.win polygon { fill: var(--ok); stroke: var(--ok); }
+#tree g.node.active path, #tree g.node.active polygon { fill: var(--yellow); stroke-width: 3.5; }
+#tree .label-bg { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }   /* ô nền nhãn giữa cạnh */
+#tree g.edge.win .label-bg { stroke: var(--ok); }
+
+/* ---------- Bảng trace ---------- */
+.table-wrap { max-height: 440px; overflow: auto; border: 2.5px solid var(--ink); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; }
+th { position: sticky; top: 0; z-index: 1; padding: 10px 12px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #fff; background: var(--ink); }
+td { padding: 9px 12px; font-family: var(--mono); font-size: 14px; white-space: nowrap; border-bottom: 1px solid var(--ink); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: #fff1c2; }
+tr.active td { background: var(--yellow); }
+tr.active td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+tr.future { color: var(--faint); }
+
+footer { padding: 4px 0 28px; text-align: center; font-size: 12px; }
+
+/* ---------- Hiệu ứng ---------- */
+@keyframes wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes pop-in { 0% { transform: scale(.98); } 60% { transform: scale(1.01); } }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes bump { 40% { transform: translateY(-3px); } }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes push { from { transform: translateY(-60px) scale(.9); opacity: 0; } }
+@keyframes pop { to { transform: translateY(-60px) scale(.85); opacity: 0; } }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+
+/* ---------- Màn hình hẹp ---------- */
+@media (max-width: 1100px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)) 170px;
+    grid-template-areas: "t1 t2 stack" "t3 t4 stack" "diagram diagram stack" "tape tape stack" "tree tree tree" "trace trace trace"; }
+}
+@media (max-width: 720px) {
+  header, .controls, .status-wrap, #jsonPanel { margin-left: 14px; margin-right: 14px; }
+  header { flex-wrap: wrap; row-gap: 10px; padding-left: 0; padding-right: 0; }
+  .sticker { display: none; }
+  .badge { margin-left: 0; }
+  .btns { flex-wrap: wrap; margin-left: 0; }
+  .controls label, .controls input, .controls select { width: 100%; }
+  .bento { padding: 14px; grid-template-columns: 1fr 1fr;
+    grid-template-areas: "t1 t2" "t3 t4" "diagram diagram" "tape stack" "tree tree" "trace trace"; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
