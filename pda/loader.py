@@ -1,16 +1,3 @@
-"""Bộ đọc và kiểm tra tính hợp lệ (loader & validator) cho file JSON mô tả PDA.
-
-File này tuân thủ 100% Hợp đồng Dữ liệu v1.0 (Mục 3.1 & Mục 4.2) và chỉ dùng
-thư viện chuẩn Python + ``pda.model``:
-- ``PDAValidationError``: ngoại lệ chứa danh sách đầy đủ các lỗi phát hiện được
-  (``errors: list[str]``) để CLI (TV2), pytest (TV4) và ``POST /api/validate`` (TV5)
-  hiển thị chi tiết cùng lúc.
-- ``load_pda(path)``: đọc file ``.json`` theo mã hóa UTF-8.
-- ``load_pda_from_json(json_str)``: parse chuỗi JSON rồi kiểm tra schema.
-- ``load_pda_from_dict(data)``: kiểm tra schema từ ``dict`` Python và dựng đối tượng
-  ``PDA`` bất biến.
-"""
-
 from __future__ import annotations
 
 import json

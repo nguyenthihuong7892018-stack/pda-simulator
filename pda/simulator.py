@@ -1,13 +1,3 @@
-"""Bộ mô phỏng lõi (Core Simulation Engine) cho Automaton đẩy xuống (DPDA & NPDA).
-- Duyệt không gian cấu hình theo chiều rộng (**BFS**) cho NPDA theo đúng thứ tự
-  khai báo ``pda.transitions`` để đảm bảo kết quả tất định và tìm đường đi ngắn nhất.
-- Hỗ trợ đầy đủ 2 chế độ chấp nhận: ``final_state`` và ``empty_stack``.
-- Chống vòng lặp ε bằng tập cấu hình bất biến ``visited: set[Config]`` kết hợp
-  giới hạn an toàn ``max_steps`` và ``max_stack``.
-- Hỗ trợ cả chế độ chạy trọn chuỗi (``run``) lẫn chạy từng tầng BFS (``init_step``,
-  ``step``) trả về ``StepSnapshot`` bất biến phục vụ ``Step / Back / Reset``.
-"""
-
 from __future__ import annotations
 
 from collections import deque
