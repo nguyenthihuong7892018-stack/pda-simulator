@@ -1,0 +1,34 @@
+{
+  "name": "balanced",
+  "description": "DPDA chấp nhận chuỗi ngoặc cân bằng trên (), [], {} (bao gồm chuỗi rỗng)",
+  "states": ["q0", "q1"],
+  "input_alphabet": ["(", ")", "[", "]", "{", "}"],
+  "stack_alphabet": ["Z", "(", "[", "{"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": ["q0"],
+  "acceptance_mode": "final_state",
+  "transitions": [
+    { "from": "q0", "input": "(", "pop": "Z", "to": "q1", "push": ["(", "Z"] },
+    { "from": "q0", "input": "[", "pop": "Z", "to": "q1", "push": ["[", "Z"] },
+    { "from": "q0", "input": "{", "pop": "Z", "to": "q1", "push": ["{", "Z"] },
+
+    { "from": "q1", "input": "(", "pop": "(", "to": "q1", "push": ["(", "("] },
+    { "from": "q1", "input": "[", "pop": "(", "to": "q1", "push": ["[", "("] },
+    { "from": "q1", "input": "{", "pop": "(", "to": "q1", "push": ["{", "("] },
+
+    { "from": "q1", "input": "(", "pop": "[", "to": "q1", "push": ["(", "["] },
+    { "from": "q1", "input": "[", "pop": "[", "to": "q1", "push": ["[", "["] },
+    { "from": "q1", "input": "{", "pop": "[", "to": "q1", "push": ["{", "["] },
+
+    { "from": "q1", "input": "(", "pop": "{", "to": "q1", "push": ["(", "{"] },
+    { "from": "q1", "input": "[", "pop": "{", "to": "q1", "push": ["[", "{"] },
+    { "from": "q1", "input": "{", "pop": "{", "to": "q1", "push": ["{", "{"] },
+
+    { "from": "q1", "input": ")", "pop": "(", "to": "q1", "push": [] },
+    { "from": "q1", "input": "]", "pop": "[", "to": "q1", "push": [] },
+    { "from": "q1", "input": "}", "pop": "{", "to": "q1", "push": [] },
+
+    { "from": "q1", "input": "",  "pop": "Z", "to": "q0", "push": ["Z"] }
+  ]
+}

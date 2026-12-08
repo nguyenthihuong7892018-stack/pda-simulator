@@ -23,14 +23,6 @@ Mở thẳng `ui/static/index.html` cũng chạy được (chế độ mock). Kh
 - Chưa có `examples/` của TV3 → UI dùng tạm 2 PDA mẫu trong `mock.js`.
 - Kết quả engine được đổi sang dạng hiển thị ở `ui/server.py:to_view()`, xem `docs/data-contract.md`.
 
-## Nạp PDA
-- **📂 Mở file .json** hoặc kéo–thả file vào trang: chọn file ở bất kỳ đâu trên máy, chọn được nhiều file một lúc.
-- **{ } Dán PDA JSON**: dán nội dung JSON.
-- PDA nạp vào hiện trong danh sách "Ngôn ngữ" (có biểu tượng 📄); tải lại trang thì mất.
-- Muốn PDA luôn có sẵn trong danh sách: đặt file vào `examples/` ở gốc repo (thư mục của TV3), rồi tải lại trang.
-- Định dạng file: xem `docs/data-contract.md` (`push` là mảng, ví dụ `["A","Z"]`, ε là `[]`).
-- Chạy qua server thì file được kiểm tra bằng loader của TV1 và báo lỗi cụ thể; mở `index.html` trực tiếp (MOCK) thì nạp được để xem sơ đồ nhưng chưa chạy được.
-
 ## Ghi chú
 - Sơ đồ trạng thái sinh ở 2 nơi: `pda/viz.py` (qua server) và `app.js:toDotLocal()` (mở file trực tiếp). Sửa thì sửa cả hai; sửa `.py` phải chạy lại server.
 - Xuất hình cho báo cáo: `python -m pda.viz examples/anbn.json -o anbn.dot`

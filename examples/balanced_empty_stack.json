@@ -1,0 +1,20 @@
+{
+  "name": "balanced (Empty Stack)",
+  "description": "PDA chấp nhận chuỗi ngoặc cân bằng ()[]{} bằng ngăn xếp rỗng (empty_stack)",
+  "states": ["q0", "q1"],
+  "input_alphabet": ["(", ")", "[", "]", "{", "}"],
+  "stack_alphabet": ["Z", "(", "[", "{"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": [],
+  "acceptance_mode": "empty_stack",
+  "transitions": [
+    { "from": "q0", "input": "(", "pop": "",  "to": "q0", "push": ["("] },
+    { "from": "q0", "input": "[", "pop": "",  "to": "q0", "push": ["["] },
+    { "from": "q0", "input": "{", "pop": "",  "to": "q0", "push": ["{"] },
+    { "from": "q0", "input": ")", "pop": "(", "to": "q0", "push": [] },
+    { "from": "q0", "input": "]", "pop": "[", "to": "q0", "push": [] },
+    { "from": "q0", "input": "}", "pop": "{", "to": "q0", "push": [] },
+    { "from": "q0", "input": "",  "pop": "Z", "to": "q1", "push": [] }
+  ]
+}

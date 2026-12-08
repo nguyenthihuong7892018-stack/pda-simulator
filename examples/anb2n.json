@@ -1,0 +1,18 @@
+{
+  "name": "a^n b^{2n}",
+  "description": "DPDA chấp nhận ngôn ngữ { a^n b^{2n} | n >= 0 } theo trạng thái kết thúc",
+  "states": ["q0", "q1", "q2", "q3"],
+  "input_alphabet": ["a", "b"],
+  "stack_alphabet": ["Z", "A"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": ["q0", "q3"],
+  "acceptance_mode": "final_state",
+  "transitions": [
+    { "from": "q0", "input": "a", "pop": "Z", "to": "q1", "push": ["A", "A", "Z"] },
+    { "from": "q1", "input": "a", "pop": "A", "to": "q1", "push": ["A", "A", "A"] },
+    { "from": "q1", "input": "b", "pop": "A", "to": "q2", "push": [] },
+    { "from": "q2", "input": "b", "pop": "A", "to": "q2", "push": [] },
+    { "from": "q2", "input": "",  "pop": "Z", "to": "q3", "push": ["Z"] }
+  ]
+}

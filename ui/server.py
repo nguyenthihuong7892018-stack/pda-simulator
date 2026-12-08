@@ -1,18 +1,3 @@
-"""API cho Web UI (TV5). Chỉ dùng thư viện chuẩn, không cần pip.
-
-    python ui/server.py [port]      # mặc định http://localhost:8000
-
-Server không chứa logic PDA: gọi engine của TV1 (pda.load_pda_from_dict, pda.run)
-rồi đổi RunResult.to_dict() sang dạng hiển thị của UI (to_view). Không sửa file của TV1.
-Engine không import được → /api/health trả engine=false, frontend dùng ui/static/mock.js.
-
-Endpoint:
-    GET  /api/health    -> {"engine": bool}
-    GET  /api/examples  -> {tên_file: PDA JSON} từ examples/*.json (TV3)
-    POST /api/validate  {pda}              -> {"ok": true} | {"ok": false, "errors": [...]}
-    POST /api/diagram   {pda}              -> {"dot": "..."}
-    POST /api/run       {pda, input, mode} -> dạng hiển thị, xem docs/data-contract.md
-"""
 from __future__ import annotations
 
 import json
@@ -34,8 +19,14 @@ try:
 except ImportError:
     ENGINE = False
 
-# NodeStatus của engine -> class CSS của cây cấu hình trên UI
-_STATUS = {"accepted": "accept", "active": "open"}   # còn lại (dead, pruned_*) -> "dead"
+_STATUS = {
+    "accepted": "accept",
+    "active": "open",
+    "dead": "dead",
+    "pruned_visited": "visited",
+    "pruned_stack_limit": "stack_limit",
+    "pruned_step_limit": "step_limit",
+}
 
 
 def _push_list(push) -> list[str]:

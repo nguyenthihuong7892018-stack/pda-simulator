@@ -1,0 +1,19 @@
+{
+  "name": "ww^R (Empty Stack)",
+  "description": "NPDA chấp nhận { w w^R | w ∈ {a, b}* } bằng ngăn xếp rỗng (empty_stack)",
+  "states": ["q0", "q1"],
+  "input_alphabet": ["a", "b"],
+  "stack_alphabet": ["Z", "A", "B"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": [],
+  "acceptance_mode": "empty_stack",
+  "transitions": [
+    { "from": "q0", "input": "a", "pop": "",  "to": "q0", "push": ["A"] },
+    { "from": "q0", "input": "b", "pop": "",  "to": "q0", "push": ["B"] },
+    { "from": "q0", "input": "",  "pop": "",  "to": "q1", "push": [] },
+    { "from": "q1", "input": "a", "pop": "A", "to": "q1", "push": [] },
+    { "from": "q1", "input": "b", "pop": "B", "to": "q1", "push": [] },
+    { "from": "q1", "input": "",  "pop": "Z", "to": "q1", "push": [] }
+  ]
+}

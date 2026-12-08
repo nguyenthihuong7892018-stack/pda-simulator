@@ -1,0 +1,19 @@
+{
+  "name": "a^n b^n (Empty Stack)",
+  "description": "PDA chấp nhận { a^n b^n | n >= 0 } bằng ngăn xếp rỗng (empty_stack)",
+  "states": ["q0", "q1"],
+  "input_alphabet": ["a", "b"],
+  "stack_alphabet": ["Z", "A"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": [],
+  "acceptance_mode": "empty_stack",
+  "transitions": [
+    { "from": "q0", "input": "a", "pop": "Z", "to": "q0", "push": ["A", "Z"] },
+    { "from": "q0", "input": "a", "pop": "A", "to": "q0", "push": ["A", "A"] },
+    { "from": "q0", "input": "b", "pop": "A", "to": "q1", "push": [] },
+    { "from": "q1", "input": "b", "pop": "A", "to": "q1", "push": [] },
+    { "from": "q1", "input": "",  "pop": "Z", "to": "q1", "push": [] },
+    { "from": "q0", "input": "",  "pop": "Z", "to": "q1", "push": [] }
+  ]
+}

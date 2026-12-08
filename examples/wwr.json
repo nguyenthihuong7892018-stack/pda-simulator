@@ -1,0 +1,19 @@
+{
+  "name": "ww^R",
+  "description": "NPDA chấp nhận ngôn ngữ đối xứng độ dài chẵn { w w^R | w ∈ {a, b}* }",
+  "states": ["q0", "q1", "q2"],
+  "input_alphabet": ["a", "b"],
+  "stack_alphabet": ["Z", "A", "B"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": ["q2"],
+  "acceptance_mode": "final_state",
+  "transitions": [
+    { "from": "q0", "input": "a", "pop": "",  "to": "q0", "push": ["A"] },
+    { "from": "q0", "input": "b", "pop": "",  "to": "q0", "push": ["B"] },
+    { "from": "q0", "input": "",  "pop": "",  "to": "q1", "push": [] },
+    { "from": "q1", "input": "a", "pop": "A", "to": "q1", "push": [] },
+    { "from": "q1", "input": "b", "pop": "B", "to": "q1", "push": [] },
+    { "from": "q1", "input": "",  "pop": "Z", "to": "q2", "push": ["Z"] }
+  ]
+}

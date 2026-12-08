@@ -1,0 +1,20 @@
+{
+  "name": "equal_ab",
+  "description": "DPDA chấp nhận ngôn ngữ { w ∈ {a, b}* | #a(w) = #b(w) } (bao gồm chuỗi rỗng)",
+  "states": ["q0", "q1"],
+  "input_alphabet": ["a", "b"],
+  "stack_alphabet": ["Z", "A", "B"],
+  "start_state": "q0",
+  "start_stack": "Z",
+  "accept_states": ["q0"],
+  "acceptance_mode": "final_state",
+  "transitions": [
+    { "from": "q0", "input": "a", "pop": "Z", "to": "q1", "push": ["A", "Z"] },
+    { "from": "q0", "input": "b", "pop": "Z", "to": "q1", "push": ["B", "Z"] },
+    { "from": "q1", "input": "a", "pop": "A", "to": "q1", "push": ["A", "A"] },
+    { "from": "q1", "input": "a", "pop": "B", "to": "q1", "push": [] },
+    { "from": "q1", "input": "b", "pop": "B", "to": "q1", "push": ["B", "B"] },
+    { "from": "q1", "input": "b", "pop": "A", "to": "q1", "push": [] },
+    { "from": "q1", "input": "",  "pop": "Z", "to": "q0", "push": ["Z"] }
+  ]
+}
