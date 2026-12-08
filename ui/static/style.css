@@ -87,6 +87,12 @@ kbd { padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: var(--
 #jsonPanel { display: flex; gap: 12px; align-items: start; margin: 12px 32px 0; padding: 14px; }
 #jsonPanel textarea { flex: 1; height: 180px; font-family: var(--mono); font-size: 12.5px; }
 
+/* lớp phủ khi kéo file .json vào trang */
+.drop-zone { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
+  background: rgba(255, 246, 220, .85); pointer-events: none; }
+.drop-zone > div { width: 100%; height: 100%; display: grid; place-items: center; font-size: 28px; font-weight: 700;
+  border: 6px dashed var(--ink); border-radius: 20px; background: rgba(255, 210, 63, .35); }
+
 /* ---------- Thanh trạng thái + tiến độ ---------- */
 .status-wrap { margin: 14px 32px 0; }
 .status { display: flex; align-items: center; gap: 12px; padding: 14px 18px; font-size: 16px; font-weight: 600;
@@ -184,9 +190,6 @@ kbd { padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: var(--
 #tree g.node text { font-family: var(--mono); font-size: 10px; }   /* Graphviz đo theo Courier (app.js) */
 #tree g.node.accept path, #tree g.node.accept polygon { fill: var(--ok-bg); }
 #tree g.node.dead path, #tree g.node.dead polygon { fill: var(--bad-bg); stroke-dasharray: 3 3; }
-#tree g.node.visited path, #tree g.node.visited polygon { fill: #e2e8f0; stroke: #475569; stroke-dasharray: 4 2; }
-#tree g.node.stack_limit path, #tree g.node.stack_limit polygon,
-#tree g.node.step_limit path, #tree g.node.step_limit polygon { fill: #fed7aa; stroke: #c2410c; stroke-dasharray: 2 2; }
 #tree g.node.win path, #tree g.node.win polygon { stroke: var(--ok); stroke-width: 3.5; }
 #tree g.edge.win path { stroke: var(--ok); stroke-width: 3; }
 #tree g.edge.win polygon { fill: var(--ok); stroke: var(--ok); }

@@ -125,19 +125,10 @@ function renderTree() {
   const L = ["digraph T {", '  bgcolor="transparent"; nodesep=0.9; ranksep=0.65;',
     '  node [shape=box, style="rounded,filled", fontname="Courier", fontsize=10, margin="0.12,0.06"];',
     '  edge [fontname="Helvetica", fontsize=9, arrowsize=0.7];'];
-  const TAG = {
-    accept: "✔ ACCEPT",
-    dead: "✘ DEAD",
-    visited: "↻ VISITED",
-    stack_limit: "⚠ STACK_LIMIT",
-    step_limit: "⚠ STEP_LIMIT",
-  };
   for (const n of show) {
-    const isPruned = n.status === "visited" || n.status === "stack_limit" || n.status === "step_limit";
-    const reached = done || depth[n.id] < S.idx || n.id === cur || isPruned;
+    const reached = depth[n.id] < S.idx || n.id === cur;
     const cls = [reached && n.status !== "open" ? n.status : "", win(n.id) ? "win" : ""].join(" ").trim();
-    const tag = reached && TAG[n.status] ? `\n${TAG[n.status]}` : "";
-    const label = `${n.state}\n${n.remaining || EPS}\n${n.stack.join(" ") || EPS}${tag}`;
+    const label = `${n.state}\n${n.remaining || EPS}\n${n.stack.join("") || EPS}`;
     L.push(`  ${q(n.id)} [id=${q("t_" + n.id)}, class=${q(cls)}, label=${q(label)}];`);
   }
   for (const n of show) if (n.parent != null) {
@@ -330,24 +321,69 @@ function reset() {
 
 async function loadPda(pda, key) {
   S.pda = pda; S.exampleKey = key;
-  $("modeSelect").value = pda.acceptance_mode === "empty_stack" ? "empty_stack" : "final_state";
+  $("modeSelect").value = pda.acceptance_mode === "empty_stack" ? "empty_stack" : "final_state";   // mặc định theo file, vẫn đổi tay được
   try { await renderDiagram(); } catch (e) { setStatus("error", "Lỗi vẽ sơ đồ: " + e.message); }
   reset();
 }
 
-// Dán PDA JSON: có engine thì kiểm tra bằng loader của TV1 (/api/validate) trước khi nạp
+// ---------- Nạp PDA từ file / ô dán ----------
+// PDA nạp vào được thêm vào danh sách "Ngôn ngữ" (key "file:<tên>") để chọn lại sau.
+// Có engine → kiểm tra bằng loader của TV1 (/api/validate); không có → chỉ kiểm tra khung tối thiểu.
+async function validatePda(pda) {
+  if (S.api) {
+    const v = await api("/api/validate", { pda });
+    return v.ok ? null : v.errors.join("; ");
+  }
+  if (!pda || typeof pda !== "object" || !Array.isArray(pda.states) || !Array.isArray(pda.transitions) || !pda.start_state)
+    return "cần có states, start_state, transitions";
+  return null;
+}
+
+async function addPda(pda, name) {
+  let err;
+  try { err = await validatePda(pda); } catch (e) { err = e.message; }
+  if (err) { setStatus("error", `PDA "${name}" không hợp lệ: ${err}`); return false; }
+  const key = "file:" + name;
+  S.examples[key] = pda;
+  const sel = $("exampleSelect");
+  if (![...sel.options].some(o => o.value === key)) sel.add(new Option("📄 " + name, key));
+  sel.value = key;
+  await loadPda(pda, key);
+  if (!S.api) setStatus("idle", `Đã nạp "${name}". Chế độ MOCK chưa chạy được PDA mới, hãy chạy qua ui/server.py`);
+  return true;
+}
+
+async function loadFiles(files) {
+  for (const f of files) {
+    if (!/\.json$/i.test(f.name)) { setStatus("error", `"${f.name}" không phải file .json`); continue; }
+    if (f.size > 1_000_000) { setStatus("error", `"${f.name}" quá lớn (> 1 MB)`); continue; }
+    let pda;
+    try { pda = JSON.parse(await f.text()); }
+    catch (e) { setStatus("error", `"${f.name}": JSON không hợp lệ – ${e.message}`); continue; }
+    await addPda(pda, pda.name || f.name.replace(/\.json$/i, ""));
+  }
+}
+
 async function loadPastedJson() {
   let pda;
   try { pda = JSON.parse($("jsonInput").value); }
   catch (e) { return setStatus("error", "JSON không hợp lệ: " + e.message); }
-  if (S.api) {
-    try {
-      const v = await api("/api/validate", { pda });
-      if (!v.ok) return setStatus("error", "PDA không hợp lệ: " + v.errors.join("; "));
-    } catch (e) { return setStatus("error", e.message); }
-  }
-  $("jsonPanel").classList.add("hidden");
-  loadPda(pda, null);
+  if (await addPda(pda, pda.name || "PDA dán tay")) $("jsonPanel").classList.add("hidden");
+}
+
+// Kéo–thả file vào bất kỳ đâu trên trang (đếm dragenter/dragleave để lớp phủ không nhấp nháy)
+function initDragDrop() {
+  const zone = $("dropZone");
+  let depth = 0;
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+  document.addEventListener("dragenter", (e) => { if (hasFiles(e)) { depth++; zone.classList.remove("hidden"); } });
+  document.addEventListener("dragleave", (e) => { if (hasFiles(e) && --depth <= 0) { depth = 0; zone.classList.add("hidden"); } });
+  document.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener("drop", (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; zone.classList.add("hidden");
+    loadFiles(e.dataTransfer.files);
+  });
 }
 
 // ---------- Khởi động ----------
@@ -361,6 +397,9 @@ async function init() {
   sel.onchange = () => loadPda(S.examples[sel.value], sel.value);
   $("toggleJson").onclick = () => $("jsonPanel").classList.toggle("hidden");
   $("btnLoadJson").onclick = loadPastedJson;
+  $("btnOpenFile").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = async (e) => { await loadFiles(e.target.files); e.target.value = ""; };   // reset để chọn lại cùng file
+  initDragDrop();
   $("btnStep").onclick = step; $("btnBack").onclick = back;
   $("btnRun").onclick = runAll; $("btnReset").onclick = reset;
   $("inputStr").oninput = reset; $("modeSelect").onchange = reset;
