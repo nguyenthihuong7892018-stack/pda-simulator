@@ -1,0 +1,66 @@
+{
+  "language": "balanced",
+  "description": "Bộ test TV4; expected=true là ACCEPT, false là REJECT.",
+  "cases": [
+    {
+      "input": "",
+      "expected": true
+    },
+    {
+      "input": "()",
+      "expected": true
+    },
+    {
+      "input": "[]",
+      "expected": true
+    },
+    {
+      "input": "{}",
+      "expected": true
+    },
+    {
+      "input": "([])",
+      "expected": true
+    },
+    {
+      "input": "{[()]}",
+      "expected": true
+    },
+    {
+      "input": "()[]{}",
+      "expected": true
+    },
+    {
+      "input": "((()))",
+      "expected": true
+    },
+    {
+      "input": "(",
+      "expected": false
+    },
+    {
+      "input": ")",
+      "expected": false
+    },
+    {
+      "input": "([)]",
+      "expected": false
+    },
+    {
+      "input": "(()",
+      "expected": false
+    },
+    {
+      "input": "())",
+      "expected": false
+    },
+    {
+      "input": "[}",
+      "expected": false
+    },
+    {
+      "input": "a",
+      "expected": false
+    }
+  ]
+}

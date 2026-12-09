@@ -1,0 +1,66 @@
+{
+  "language": "wwr",
+  "description": "Bộ test TV4; expected=true là ACCEPT, false là REJECT.",
+  "cases": [
+    {
+      "input": "",
+      "expected": true
+    },
+    {
+      "input": "aa",
+      "expected": true
+    },
+    {
+      "input": "bb",
+      "expected": true
+    },
+    {
+      "input": "abba",
+      "expected": true
+    },
+    {
+      "input": "baab",
+      "expected": true
+    },
+    {
+      "input": "aaaa",
+      "expected": true
+    },
+    {
+      "input": "bbbb",
+      "expected": true
+    },
+    {
+      "input": "baabbabb",
+      "expected": false
+    },
+    {
+      "input": "ab",
+      "expected": false
+    },
+    {
+      "input": "aba",
+      "expected": false
+    },
+    {
+      "input": "aab",
+      "expected": false
+    },
+    {
+      "input": "abb",
+      "expected": false
+    },
+    {
+      "input": "abc",
+      "expected": false
+    },
+    {
+      "input": "abab",
+      "expected": false
+    },
+    {
+      "input": "baba",
+      "expected": false
+    }
+  ]
+}
