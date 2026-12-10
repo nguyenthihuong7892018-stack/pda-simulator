@@ -10,16 +10,16 @@
 ## 1. Tính năng chính
 
 - **Mô phỏng cả DPDA và NPDA bằng thuật toán BFS** (`pda/simulator.py`):
-  - Tự động phát hiện và cắt nhánh lặp $\varepsilon$-move (bằng tập `visited`).
+  - Tự động phát hiện và cắt nhánh lặp ε-move (bằng tập `visited`).
   - Bảo vệ chống phình vô hạn bằng giới hạn `max_steps` (mặc định `1000`) và `max_stack` (mặc định `200`).
   - Hỗ trợ đầy đủ cả **2 chế độ chấp nhận**: theo trạng thái kết thúc (`final_state`) và theo ngăn xếp rỗng (`empty_stack`), có thể ghi đè chế độ khi chạy.
   - Hỗ trợ **chạy từng bước (step-by-step)** và chạy toàn bộ có ghi lại đường đi (`path`) lẫn cây cấu hình (`tree`).
 - **Kiểm tra & nạp mô hình PDA từ JSON** (`pda/loader.py`, `pda/model.py`):
-  - Biểu diễn chuẩn bộ 7 hình thức $M = (Q, \Sigma, \Gamma, \delta, q_0, Z_0, F)$ với các đối tượng bất biến (`frozen dataclass`).
+  - Biểu diễn chuẩn bộ 7 hình thức `M = (Q, Σ, Γ, δ, q₀, Z₀, F)` với các đối tượng bất biến (`frozen dataclass`).
   - Kiểm tra đầy đủ lỗi cú pháp và ràng buộc logic của file JSON, trả về danh sách lỗi chi tiết.
 - **Phân tích cấu trúc PDA** (`pda/analysis.py`):
-  - Tự động phân loại **DPDA** hay **NPDA**, chỉ rõ từng cặp luật chuyển gây xung đột (xung đột ký hiệu hoặc xung đột $\varepsilon$-move).
-  - Phát hiện các trạng thái không thể tới được (*unreachable states*) từ $q_0$.
+  - Tự động phân loại **DPDA** hay **NPDA**, chỉ rõ từng cặp luật chuyển gây xung đột (xung đột ký hiệu hoặc xung đột ε-move).
+  - Phát hiện các trạng thái không thể tới được (*unreachable states*) từ `q₀`.
 - **Chuyển đổi Văn phạm phi ngữ cảnh CFG sang PDA** (`pda/cfg_to_pda.py`):
   - Đọc file văn phạm `.cfg`, chuyển đổi theo thuật toán chuẩn sang PDA 1 trạng thái chấp nhận theo ngăn xếp rỗng, phát hiện và cảnh báo đệ quy trái (*left recursion*).
 - **Bảng vết (Trace), cây cấu hình & xuất báo cáo** (`pda/trace.py`, `pda/viz.py`):
@@ -65,7 +65,7 @@ python3 ui/server.py
 
 Sau đó mở trình duyệt tại địa chỉ: **http://localhost:8000** (có thể đổi cổng bằng `python3 ui/server.py 8080`).
 
-- Chọn ngôn ngữ mẫu trong mục **Ngôn ngữ**, nhập chuỗi đầu vào (để trống nếu muốn thử chuỗi rỗng $\varepsilon$), chọn chế độ `final_state` hoặc `empty_stack`.
+- Chọn ngôn ngữ mẫu trong mục **Ngôn ngữ**, nhập chuỗi đầu vào (để trống nếu muốn thử chuỗi rỗng `ε`), chọn chế độ `final_state` hoặc `empty_stack`.
 - Dùng nút **Step / Back / Run / Reset** hoặc phím mũi tên **`←` / `→`** trên bàn phím để duyệt từng bước; bấm vào bất kỳ dòng nào trong bảng trace để nhảy tới bước đó.
 - Có thể bấm **Mở file .json**, **kéo–thả file `.json`** trực tiếp vào trang, hoặc bấm **Dán PDA JSON** để thử PDA tự định nghĩa.
 - Xem thêm chi tiết kỹ thuật giao diện tại [README_UI.md](README_UI.md) và [docs/data-contract.md](docs/data-contract.md).
@@ -87,7 +87,7 @@ python3 cli.py examples/anbn.json aabb --step
 python3 cli.py examples/wwr.json abba --tree
 ```
 
-**Thử chuỗi rỗng $\varepsilon$, ghi đè chế độ chấp nhận và giới hạn tìm kiếm:**
+**Thử chuỗi rỗng `ε`, ghi đè chế độ chấp nhận và giới hạn tìm kiếm:**
 ```bash
 python3 cli.py examples/anbn.json "" --mode final_state
 python3 cli.py examples/anbn_empty_stack.json aabb --mode empty_stack --maxsteps 500 --max-stack 100
@@ -129,11 +129,11 @@ Dự án cung cấp **5 ngôn ngữ phi ngữ cảnh kinh điển** (gồm 9 fil
 
 | Ngôn ngữ | Mô tả hình thức | Loại PDA | File JSON mẫu (`examples/`) | CFG (`examples/grammars/`) | JFLAP (`jflap/`) |
 |---|---|---|---|---|---|
-| `anbn` | $\{a^n b^n \mid n \ge 0\}$ | DPDA | `anbn.json`, `anbn_empty_stack.json` | `anbn.cfg` | `anbn.jff` |
-| `anb2n` | $\{a^n b^{2n} \mid n \ge 0\}$ | DPDA | `anb2n.json`, `anb2n_empty_stack.json` | `anb2n.cfg` | `anb2n.jff` |
-| `wwr` | $\{w w^R \mid w \in \{a, b\}^*\}$ | NPDA | `wwr.json`, `wwr_empty_stack.json` | `wwr.cfg` | `wwr.jff` |
+| `anbn` | `{ aⁿbⁿ ∣ n ≥ 0 }` | DPDA | `anbn.json`, `anbn_empty_stack.json` | `anbn.cfg` | `anbn.jff` |
+| `anb2n` | `{ aⁿb²ⁿ ∣ n ≥ 0 }` | DPDA | `anb2n.json`, `anb2n_empty_stack.json` | `anb2n.cfg` | `anb2n.jff` |
+| `wwr` | `{ wwᴿ ∣ w ∈ {a, b}* }` | NPDA | `wwr.json`, `wwr_empty_stack.json` | `wwr.cfg` | `wwr.jff` |
 | `balanced` | Chuỗi ngoặc cân bằng `()`, `[]`, `{}` | DPDA | `balanced.json`, `balanced_empty_stack.json` | `balanced.cfg` | `balanced.jff` |
-| `equal_ab` | $\{w \in \{a, b\}^* \mid \#_a(w) = \#_b(w)\}$ | DPDA | `equal_ab.json` | — | `equal_ab.jff` |
+| `equal_ab` | `{ w ∈ {a, b}* ∣ #a(w) = #b(w) }` | DPDA | `equal_ab.json` | — | `equal_ab.jff` |
 
 ---
 
@@ -163,8 +163,8 @@ Mỗi PDA được khai báo bằng một file JSON theo chuẩn trong [docs/dat
 ```
 
 **Quy ước quan trọng:**
-- Ký hiệu rỗng $\varepsilon$ ở `input` và `pop` được biểu diễn bằng chuỗi rỗng `""`.
-- Trường `push` là mảng các ký hiệu ngăn xếp; **phần tử đầu tiên `push[0]` nằm ở đỉnh ngăn xếp mới**; đẩy $\varepsilon$ (chỉ pop) biểu diễn bằng mảng rỗng `[]`.
+- Ký hiệu rỗng `ε` ở `input` và `pop` được biểu diễn bằng chuỗi rỗng `""`.
+- Trường `push` là mảng các ký hiệu ngăn xếp; **phần tử đầu tiên `push[0]` nằm ở đỉnh ngăn xếp mới**; đẩy `ε` (chỉ pop) biểu diễn bằng mảng rỗng `[]`.
 
 ---
 

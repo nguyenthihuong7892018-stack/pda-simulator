@@ -1,12 +1,4 @@
-"""Định dạng và xuất trace / cây cấu hình của PDA Simulator.  [TV2]
 
-Chỉ dùng thư viện chuẩn Python. Các hàm nhận ``RunResult`` do Core Engine (TV1) trả về
-và không tự mô phỏng lại PDA.
-
-Quy ước hiển thị (theo Hợp đồng dữ liệu v1.0):
-  * ε xuất hiện khi chuỗi còn lại hoặc stack rỗng;
-  * stack in từ ĐỈNH xuống đáy, cách nhau bằng dấu cách (vd: ``A A Z``).
-"""
 from __future__ import annotations
 
 import csv
