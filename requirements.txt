@@ -1,0 +1,26 @@
+# ==============================================================================
+# PDA Simulator — Danh sách thư viện Python (requirements.txt)
+# ==============================================================================
+# Lưu ý: Core Engine (pda/), CLI (cli.py) và Web UI (ui/server.py) chỉ dùng
+# thư viện chuẩn của Python (Python 3.10+), KHÔNG cần cài thêm gói nào để chạy.
+#
+# Các gói bên dưới chỉ cần cài khi chạy bộ kiểm thử tự động (tests/):
+#   pip install -r requirements.txt
+# ==============================================================================
+
+# Kiểm thử đơn vị, tích hợp và biên (tests/)
+pytest>=7.0
+
+# Kiểm thử ngẫu nhiên (Fuzzing 5.000 chuỗi trong tests/test_fuzz.py)
+hypothesis>=6.0
+
+# ------------------------------------------------------------------------------
+# Gói tùy chọn (bỏ dấu # nếu muốn sử dụng các tính năng mở rộng sau):
+# ------------------------------------------------------------------------------
+# Xuất sơ đồ trạng thái trực tiếp ra file SVG bằng `python -m pda.viz ... -o out.svg`
+# (cần cài thêm phần mềm Graphviz trên hệ thống để có lệnh `dot`; xuất .dot và Web UI không cần):
+# graphviz>=0.20
+
+# Chạy bộ kiểm thử giao diện tự động `tests_ui/test_ui.py`
+# (sau khi cài cần chạy thêm: playwright install chromium):
+# playwright>=1.40
