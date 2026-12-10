@@ -1,9 +1,4 @@
-#!/usr/bin/env python3
-"""Kiểm tra nhanh kết nối & hoạt động giữa tất cả các module hiện có (TV1 + TV2).
 
-Chạy từ thư mục gốc pda-simulator/:
-    python3 test_quick.py
-"""
 from __future__ import annotations
 
 import json
