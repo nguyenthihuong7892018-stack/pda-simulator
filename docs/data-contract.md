@@ -1,7 +1,3 @@
-# Dữ liệu giữa Web UI (TV5) và engine (TV1)
-
-Nguồn chuẩn là engine của TV1 (`pda/model.py`, `pda/loader.py`). UI không sửa engine;
-`ui/server.py:to_view()` đổi kết quả của engine sang dạng hiển thị.
 
 ## PDA JSON (đầu vào, theo `pda/loader.py`)
 ```json
