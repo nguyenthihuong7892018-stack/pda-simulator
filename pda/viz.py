@@ -1,17 +1,4 @@
-"""Sinh sơ đồ trạng thái PDA dạng Graphviz DOT (TV5).
 
-Dùng bởi ui/server.py (/api/diagram); trình duyệt render bằng viz.js nên không cần cài Graphviz.
-Bản JS tương ứng: ui/static/app.js:toDotLocal() – sửa thì sửa cả 2 nơi.
-
-Quy ước id cho UI highlight: node "s_<state>", cạnh "e_<from>__<to>".
-Các transition cùng cặp (from, to) gộp thành 1 cạnh nhiều dòng nhãn.
-
-Xuất hình cho báo cáo:
-    python -m pda.viz examples/anbn.json -o anbn.dot
-    python -m pda.viz examples/anbn.json -o anbn.svg   # cần pip install graphviz + Graphviz
-
-Nhận dict PDA JSON (cùng định dạng với pda/loader.py).
-"""
 from __future__ import annotations
 
 import argparse
