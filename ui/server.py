@@ -12,11 +12,13 @@ Endpoint:
     POST /api/validate  {pda}              -> {"ok": true} | {"ok": false, "errors": [...]}
     POST /api/diagram   {pda}              -> {"dot": "..."}
     POST /api/run       {pda, input, mode} -> dạng hiển thị, xem docs/data-contract.md
+    POST /api/export_csv {pda, input, mode} -> file CSV của bảng trace (pda.trace.export_trace_csv, TV2)
 """
 from __future__ import annotations
 
 import json
 import sys
+import tempfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -30,6 +32,7 @@ from pda import viz  # noqa: E402
 try:
     from pda.loader import PDAValidationError, load_pda_from_dict
     from pda.simulator import run as engine_run
+    from pda.trace import export_trace_csv
     ENGINE = True
 except ImportError:
     ENGINE = False
@@ -130,7 +133,7 @@ class Handler(SimpleHTTPRequestHandler):
             data = self._body()
             if self.path == "/api/diagram":
                 return self._json({"dot": viz.to_dot(data["pda"])})
-            if not ENGINE and self.path in ("/api/run", "/api/validate"):
+            if not ENGINE and self.path in ("/api/run", "/api/validate", "/api/export_csv"):
                 return self._json({"error": "Engine chưa sẵn sàng"}, 503)
             if self.path == "/api/validate":
                 try:
@@ -138,6 +141,20 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json({"ok": True})
                 except PDAValidationError as e:
                     return self._json({"ok": False, "errors": list(e.errors)})
+            if self.path == "/api/export_csv":
+                # dùng nguyên hàm của TV2 → CSV giống hệt `cli.py --export file.csv`
+                pda = load_pda_from_dict(data["pda"])
+                result = engine_run(pda, data.get("input", ""), mode=data.get("mode") or None)
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / "trace.csv"
+                    export_trace_csv(result, out)
+                    body = "\ufeff".encode() + out.read_bytes()   # BOM: Excel đọc đúng UTF-8 (ε, tiếng Việt)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if self.path == "/api/run":
                 pda = load_pda_from_dict(data["pda"])
                 result = engine_run(pda, data.get("input", ""), mode=data.get("mode") or None)

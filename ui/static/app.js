@@ -42,8 +42,9 @@ async function detectBackend() {
     S.examples = window.MOCK.examples;
   }
   const b = $("engineBadge");
-  b.textContent = S.api ? "engine thật" : "MOCK (dữ liệu giả)";
-  b.className = "badge " + (S.api ? "api" : "mock");
+  // chỉ hiện badge khi đang dùng dữ liệu giả; có engine thì ẩn
+  b.textContent = "MOCK (dữ liệu giả)";
+  b.className = "badge mock" + (S.api ? " hidden" : "");
 }
 
 async function getResult(input, mode) {
@@ -276,6 +277,7 @@ function updateButtons() {
   $("btnStep").disabled = r && S.idx >= n;
   $("btnRun").textContent = S.timer ? "Pause" : "Run";
   $("btnRun").classList.toggle("playing", !!S.timer);
+  $("btnCsv").disabled = !r || !S.api;   // CSV do engine + pda/trace.py (TV2) tạo → cần server
 }
 
 // ---------- Điều khiển ----------
@@ -386,6 +388,22 @@ function initDragDrop() {
   });
 }
 
+// ---------- Xuất CSV (bảng trace, định dạng của pda/trace.py:export_trace_csv – TV2) ----------
+async function exportCsv() {
+  const input = $("inputStr").value.trim();
+  try {
+    const res = await fetch("/api/export_csv", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pda: S.pda, input, mode: $("modeSelect").value }) });
+    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+    const name = (S.exampleKey || "pda").replace(/^file:/, "").replace(/[^\p{L}\p{N}_-]+/gu, "_");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = `${name}_${input || "eps"}_trace.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) { setStatus("error", "Xuất CSV lỗi: " + e.message); }
+}
+
 // ---------- Khởi động ----------
 async function init() {
   try { S.viz = await Viz.instance(); } catch { S.viz = null; }
@@ -402,6 +420,7 @@ async function init() {
   initDragDrop();
   $("btnStep").onclick = step; $("btnBack").onclick = back;
   $("btnRun").onclick = runAll; $("btnReset").onclick = reset;
+  $("btnCsv").onclick = exportCsv;
   $("inputStr").oninput = reset; $("modeSelect").onchange = reset;
   document.addEventListener("keydown", (e) => {   // ← → khi không gõ trong ô nhập
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
